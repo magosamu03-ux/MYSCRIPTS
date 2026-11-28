@@ -7,7 +7,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #app{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
 .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 100% 0%,var(--ga,hsla(210,85%,60%,.45)),transparent 55%);transition:background .4s}
 #view{position:absolute;left:0;right:0;top:0;bottom:calc(84px + env(safe-area-inset-bottom));overflow-y:auto;padding:calc(18px + env(safe-area-inset-top)) 16px 14px}
-body.kb #view{bottom:0}
+body.kb #view{bottom:var(--kbh,0px);padding-bottom:30px}
 .scr-in{animation:in .3s ease both;max-width:680px;margin:0 auto}
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
@@ -97,7 +97,10 @@ body.caps .t-scena .tx,body.caps .t-pers .tx,body.caps .t-shot .tx,body.caps .t-
 .pgm::before,.pgm::after{content:"";flex:1;border-top:1px dashed var(--bd);opacity:.5}
 .dochead{display:flex;justify-content:space-between;color:var(--sb);font-size:12.5px;margin-bottom:6px}
 #etb{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1.5px solid var(--bd);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
-#etb .sg{display:flex;gap:6px;overflow-x:auto;min-height:40px;align-items:center;padding-bottom:2px}
+#etb .sgw{display:flex;gap:8px;align-items:center;min-height:44px}
+#etb .sg{display:flex;gap:6px;overflow-x:auto;min-height:40px;align-items:center;flex:1;min-width:0}
+.eb.tp{height:42px;padding:0 16px;font-size:15px;max-width:48%}
+.bt .eb{flex:1}
 #etb .sg::-webkit-scrollbar{display:none}
 .opt{flex:none;border:1.5px solid var(--a);color:var(--a);border-radius:12px;padding:7px 12px;font-size:14px;font-family:"Courier Prime","Courier New",monospace;cursor:pointer;white-space:nowrap;background:transparent}
 .opt small{font-family:system-ui,sans-serif;color:var(--sb);margin-left:6px;font-size:11px}

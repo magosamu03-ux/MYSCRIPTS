@@ -17,7 +17,7 @@ const Editor = (() => {
     const now = Date.now(); if (!force && now - ED.lastSnap < 900 && ED.undo.length) return;
     ED.lastSnap = now; ED.undo.push(state()); if (ED.undo.length > 400) ED.undo.shift(); ED.redo = [];
   }
-  function restore(s) { const o = JSON.parse(s); P().lines = o.l; P().sc = o.s || {}; build(); touch(); }
+  function restore(s) { const o = JSON.parse(s); const keep = ED.id; P().lines = o.l; P().sc = o.s || {}; build(); touch(); const bl = (keep && blOf(keep)) || $$('.bl', doc()).pop(); if (bl) focusBl(bl, true); }
   A.undo = () => { if (!ED.undo.length) { toast('Niente da annullare'); return; } ED.redo.push(state()); restore(ED.undo.pop()); play('tick'); };
   A.redo = () => { if (!ED.redo.length) { toast('Niente da ripetere'); return; } ED.undo.push(state()); restore(ED.redo.pop()); play('tick'); };
 
@@ -45,13 +45,14 @@ const Editor = (() => {
   }
   function markCur() { $$('.bl.cur').forEach(b => b.classList.remove('cur')); const b = curBl(); if (b) b.classList.add('cur'); }
   function ensureCaret() {
-    setTimeout(() => {
-      const v = $('#view'), s = window.getSelection(); if (!v || !s.rangeCount) return;
-      const vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, tb = $('#etb'), th = tb && !tb.classList.contains('hide') ? tb.offsetHeight : 0;
-      let rc = s.getRangeAt(0).getClientRects()[0]; if (!rc || (!rc.height && s.anchorNode)) { const e = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement); if (e) rc = e.getBoundingClientRect(); }
-      if (!rc) return; const bottom = vh - th - 24;
-      if (rc.bottom > bottom) v.scrollTop += rc.bottom - bottom; else if (rc.top < 70) v.scrollTop -= 70 - rc.top;
-    }, 60);
+    [30, 160, 380].forEach(ms => setTimeout(() => {
+      const v = $('#view'), s = window.getSelection(); if (!v || V.tab !== 'scrivi' || !s.rangeCount || !document.activeElement || !document.activeElement.closest('#doc')) return;
+      placeBar();
+      let rc = s.getRangeAt(0).getClientRects()[0];
+      if (!rc || !rc.height) { const bl = curBl(); rc = bl ? bl.getBoundingClientRect() : null; }
+      if (!rc) return; const vr = v.getBoundingClientRect(), bottom = vr.bottom - 48, top = vr.top + 56;
+      if (rc.bottom > bottom) v.scrollTop += rc.bottom - bottom; else if (rc.top < top) v.scrollTop -= top - rc.top;
+    }, ms));
   }
   function setType(l, t) {
     snap(true); l.t = t; const bl = blOf(l.id); if (bl) setAttrs(bl, t); touch(); refresh(); if (bl) { markCur(); } sugg();
@@ -220,7 +221,7 @@ const Editor = (() => {
   document.addEventListener('selectionchange', () => { if (!doc() || !ED.id) return; clearTimeout(ED.st); ED.st = setTimeout(() => { const s = window.getSelection(); if (s.anchorNode && doc() && doc().contains(s.anchorNode)) { const bl = s.anchorNode.nodeType === 1 ? s.anchorNode.closest && s.anchorNode.closest('.bl') : s.anchorNode.parentElement && s.anchorNode.parentElement.closest('.bl'); if (bl && bl.dataset.id !== ED.id) { ED.id = bl.dataset.id; markCur(); } sugg(); } }, 70); });
   ['pointerdown', 'mousedown'].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('#etb .eb, #etb .opt')) e.preventDefault(); }));
   function placeBar() {
-    const b = $('#etb'); if (!b) return; const vv = window.visualViewport; const off = vv ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)) : 0; b.style.bottom = off + 'px';
+    const b = $('#etb'); if (!b) return; const vv = window.visualViewport; const off = vv ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)) : 0; b.style.bottom = off + 'px'; document.body.style.setProperty('--kbh', (off + (b.classList.contains('hide') ? 0 : b.offsetHeight)) + 'px');
     const kb = vv && (window.innerHeight - vv.height) > 120; document.body.classList.toggle('kbo', !!kb);
   }
   if (window.visualViewport) { visualViewport.addEventListener('resize', () => { placeBar(); ensureCaret(); }); visualViewport.addEventListener('scroll', placeBar); }
@@ -230,7 +231,7 @@ const Editor = (() => {
     else { b.classList.add('hide'); document.body.classList.remove('kb'); }
   }
   function barHtml() {
-    return '<div class="sg"></div><div class="bt"><button class="eb on grow" data-a="edType"><span id="edt">Azione</span> ' + ti('chevron-up') + '</button><button class="eb" data-a="edTab">Tab ' + ti('arrow-bar-to-right') + '</button><button class="eb" data-a="edEnter">' + ti('corner-down-left') + '</button><button class="eb" data-a="edShots" aria-label="Inquadrature">' + ti('camera') + '</button><button class="eb" data-a="edUndo" aria-label="Annulla">' + ti('arrow-back-up') + '</button><button class="eb" data-a="edRedo" aria-label="Ripeti">' + ti('arrow-forward-up') + '</button><button class="eb" data-a="edHide" aria-label="Chiudi tastiera">' + ti('keyboard-off') + '</button></div>';
+    return '<div class="sgw"><button class="eb on tp" data-a="edType"><span id="edt">Azione</span> ' + ti('chevron-up') + '</button><div class="sg"></div></div><div class="bt"><button class="eb" data-a="edTab">Tab ' + ti('arrow-bar-to-right') + '</button><button class="eb" data-a="edEnter">' + ti('corner-down-left') + '</button><button class="eb" data-a="edShots" aria-label="Inquadrature">' + ti('camera') + '</button><button class="eb" data-a="edUndo" aria-label="Annulla">' + ti('arrow-back-up') + '</button><button class="eb" data-a="edRedo" aria-label="Ripeti">' + ti('arrow-forward-up') + '</button><button class="eb" data-a="edHide" aria-label="Chiudi tastiera">' + ti('keyboard-off') + '</button></div>';
   }
   ACT.edTab = () => { const b = curBl(); if (b) { doTab(b); play('tick'); focusBl(b, true); } };
   ACT.edEnter = () => { const b = curBl(); if (b) { doEnter(b); play('tick'); } };

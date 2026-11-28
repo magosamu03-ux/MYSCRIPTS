@@ -1,5 +1,5 @@
 /* MY SCRIPTS — service worker: funziona anche senza rete */
-const VER = 'ms-v2';
+const VER = 'ms-v4';
 const CORE = ['./', './index.html', './data.js', './engine.js', './app.js', './spell.js', './editor.js', './views.js', './io.js', './boot.js', './style.css', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VER).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VER).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
