@@ -163,9 +163,6 @@ function settingsHtml() {
     '<div class="sr"><span>Dimensione del testo<small>Nell’editor, in pixel</small></span><input type="range" min="11" max="22" value="' + s.fsize + '" data-i="fsize" aria-label="Dimensione del testo"></div>' +
     '<div class="sr"><span>Suoni al tocco</span>' + sw(s.sound, 'snd') + '</div>' +
     '<div class="sr"><span>Volume</span><input type="range" min="10" max="100" value="' + s.vol + '" data-i="vol" data-c="vol" aria-label="Volume"></div>' +
-    '<div class="sec">Correttore ortografico</div>' +
-    '<div class="sr"><span>Italiano</span>' + sw(s.it, 'lang', 'data-l="it"') + '</div>' +
-    '<div class="sr"><span>Inglese<small>Una parola è segnata solo se manca in tutte le lingue attive</small></span>' + sw(s.en, 'lang', 'data-l="en"') + '</div>' +
     '<div class="sec">Carta per i nuovi copioni</div>' +
     '<div class="chips">' + chip('paperDef', s.paper === 'A4', 'A4', 'data-p="A4"') + chip('paperDef', s.paper === 'Letter', 'Letter', 'data-p="Letter"') + '</div>' +
     '<div class="sec">Salvataggio</div>' +

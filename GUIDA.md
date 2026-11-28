@@ -11,7 +11,7 @@
 1. Apri l'indirizzo con **Chrome**.
 2. Menu ⋮ → **Aggiungi a schermata Home** (o "Installa app") → Aggiungi.
 3. Apri MY SCRIPTS dall'icona: si apre a schermo intero come un'app.
-4. La prima volta serve internet: scarica le icone e i dizionari del correttore (poi restano sul telefono).
+4. La prima volta serve internet per scaricare le icone.
 
 ## 3. Aggiornare l'app
 1. Su GitHub apri il repository → **Add file → Upload files**, carica i file nuovi (sostituiscono i vecchi) → **Commit changes**.
@@ -28,5 +28,5 @@ I tuoi copioni non si perdono: stanno nel telefono.
 
 ## Note oneste
 - È una web app installata (PWA), non un APK: tutto resta personalizzabile.
-- Il correttore ortografico scarica i dizionari da internet la prima volta; non ho potuto provare il download dal mio ambiente, se non parte dimmelo.
+- Il correttore ortografico è quello della tastiera Samsung/Chrome (parole sottolineate in azione e dialogo); non esclude i termini tecnici.
 - Ho provato il flusso di scrittura, la paginazione e import/export su un browser di prova, non sul tuo Samsung: segnalami ciò che si comporta male.

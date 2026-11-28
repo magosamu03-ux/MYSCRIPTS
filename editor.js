@@ -23,13 +23,13 @@ const Editor = (() => {
 
   /* ---------- blocchi ---------- */
   function setAttrs(bl, t) {
-    bl.className = 'bl t-' + t + (bl.classList.contains('cur') ? ' cur' : ''); bl.dataset.t = t;
+    bl.className = 'bl t-' + t + (bl.classList.contains('cur') ? ' cur' : ''); bl.dataset.t = t; { const x = bl.querySelector('.tx'); if (x) x.setAttribute('spellcheck', (t === 'az' || t === 'dial' || t === 'paren') ? 'true' : 'false'); }
     const tx = txOf(bl); tx.dataset.ph = TNAME[t];
     tx.setAttribute('autocapitalize', (t === 'scena' || t === 'pers' || t === 'shot' || t === 'trans') ? 'characters' : (t === 'paren' ? 'none' : 'sentences'));
   }
   function mk(l) {
     const d = document.createElement('div'); d.dataset.id = l.id;
-    d.innerHTML = '<span class="no"></span><div class="tx" contenteditable="' + CE + '" spellcheck="false" autocorrect="off" enterkeyhint="enter" role="textbox"></div>';
+    d.innerHTML = '<span class="no"></span><div class="tx" contenteditable="' + CE + '" spellcheck="true" autocorrect="on" lang="it" enterkeyhint="enter" role="textbox"></div>';
     txOf(d).textContent = l.x || ''; setAttrs(d, l.t); return d;
   }
   function build() {

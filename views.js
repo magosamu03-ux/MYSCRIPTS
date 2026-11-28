@@ -98,8 +98,8 @@ VIEW.archivio = v => {
     '<div class="sec">Personaggi</div><div>' + ch('persEdit', pers, x => x + (cnt[x] ? ' · ' + cnt[x] : '')) + '<span class="cp dim" data-a="itemAdd" data-k="pers">+ Aggiungi</span></div>' +
     '<div class="sec">Luoghi</div><div>' + ch('luoEdit', luo) + '<span class="cp dim" data-a="itemAdd" data-k="luo">+ Aggiungi</span></div>' +
     '<div class="sec">Glossario (il correttore lo ignora)</div><div>' + ch('glEdit', p.gl || []) + '<span class="cp dim" data-a="itemAdd" data-k="gl">+ Aggiungi</span></div>' +
-    '<div class="sec">Correttore</div><div class="sr"><span>Italiano</span>' + sw(S.settings.it, 'lang', 'data-l="it"') + '</div><div class="sr"><span>Inglese</span>' + sw(S.settings.en, 'lang', 'data-l="en"') + '</div><div class="sm" id="spst" style="margin-top:6px"></div>' +
-    '<div class="sm" style="margin-top:10px">Personaggi e luoghi si riempiono da soli mentre scrivi. Qui puoi aggiungerne altri o correggerli. Sigle e nomi propri non vengono mai segnati dal correttore.</div></div>';
+    '<div class="sec">Correttore</div><div class="sm">Il controllo ortografico è quello della tastiera del telefono (parole sottolineate in rosso nelle righe di azione e dialogo). Per non farlo segnare, aggiungi la parola al dizionario della tastiera.</div>' +
+    '<div class="sm" style="margin-top:10px">Personaggi e luoghi si riempiono da soli mentre scrivi. Qui puoi aggiungerne altri o correggerli. </div></div>';
   Spell.load();
 };
 const LISTK = { pers: ['Personaggio', 'pers'], luo: ['Luogo', 'luo'], gl: ['Parola del glossario', 'gl'] };
