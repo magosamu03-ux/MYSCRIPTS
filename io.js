@@ -23,8 +23,10 @@ ACT.exportMenu = el => {
   const p = S.projects.find(x => x.id === el.dataset.id) || P(); play('nav');
   closeLayer();
   setTimeout(() => openLayer('sheet', () => sheetHtml('<div class="sh-h"><b>Esporta “' + esc(p.title) + '”</b>' + icb('close', 'x', 'Chiudi') + '</div>' +
+    '<div class="sr"><span>Includi la numerazione<small>Numeri di scena e di riga nel margine sinistro (PDF e testo)</small></span>' + sw(!!(p.o && p.o.pnum), 'expNum', 'data-id="' + p.id + '"') + '</div>' +
     FMT.map(f => '<div class="rw" data-a="exportAs" data-id="' + p.id + '" data-k="' + f[0] + '"><div class="g"><div class="t1">' + f[1] + '</div><div class="sm">' + f[2] + '</div></div>' + ti(f[3]) + '</div>').join(''))).noRepaint = true, 420);
 };
+ACT.expNum = el => { const p = S.projects.find(x => x.id === el.dataset.id); if (!p) return; p.o = p.o || {}; p.o.pnum = !p.o.pnum; touch(p); saveNow(); el.classList.toggle('on', p.o.pnum); el.setAttribute('aria-checked', !!p.o.pnum); play(p.o.pnum ? 'on' : 'off'); };
 ACT.exportAs = el => {
   const p = S.projects.find(x => x.id === el.dataset.id) || P(), k = el.dataset.k, f = FMT.find(x => x[0] === k); if (!f) return;
   saveNow(); play('on');
@@ -45,7 +47,7 @@ function printPdf(p) {
   if (p.title) html += '<div class="pp" style="height:' + h + ';width:' + w + '"><pre style="padding-top:3.5in;text-align:center;white-space:pre-wrap;font-size:18pt;line-height:24pt;font-weight:700">' + esc(String(p.title).toUpperCase()) + '</pre><pre style="text-align:center;white-space:pre-wrap;line-height:24pt;margin-top:.4in">' + esc(p.author ? 'di\n' + p.author : '') + '</pre></div>';
   pg.pages.forEach((rows, i) => {
     html += '<div class="pp" style="height:' + h + ';width:' + w + '">' + (i > 0 ? '<span class="pn" style="top:.5in">' + (i + 1) + '.</span>' : '') +
-      '<pre style="padding:1in 0 0 1.4in">' + esc(pageText(rows, nums, { gutter: o.pnum })) + '</pre></div>';
+      '<pre style="padding:1in 0 0 ' + (o.pnum ? '0.8in' : '1.4in') + '">' + esc(pageText(rows, nums, { gutter: o.pnum })) + '</pre></div>';
   });
   const pa = $('#printArea'); pa.innerHTML = '<style>@page{size:' + (A4 ? 'A4' : 'letter') + ' portrait;margin:0}</style>' + html;
   toast('Scegli “Salva come PDF” come stampante');
