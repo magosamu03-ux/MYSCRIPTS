@@ -69,7 +69,31 @@ const Editor = (() => {
   const nextType = t => on('flow') ? NEXT[t] : t;
 
   /* ---------- Invio, Tab ---------- */
+  /* completamento in linea (come WriterSolo): testo sfumato dopo il cursore, Invio lo accetta */
+  let ghostTo = null;
+  function caretAtEnd(tx) {
+    const s = window.getSelection(); if (!s.rangeCount || !s.isCollapsed || !tx.contains(s.anchorNode)) return false;
+    const r = document.createRange(); r.selectNodeContents(tx); r.setStart(s.anchorNode, s.anchorOffset); return r.toString().length === 0;
+  }
+  function setGhost(tx, to) {
+    $$('.tx[data-gh]').forEach(t => { if (t !== tx) delete t.dataset.gh; });
+    const x = tx ? tx.textContent : '';
+    if (tx && to && to.length > x.length) { ghostTo = to; tx.dataset.gh = to.slice(x.length); } else { ghostTo = null; if (tx) delete tx.dataset.gh; }
+  }
+  function pickGhost(l, x, items) {
+    if (!x.trim() || l.t === 'az' || l.t === 'dial' || l.t === 'paren') return null;
+    const u = x.toUpperCase(), c = items.filter(i => i.to && i.to.length > x.length && i.to.toUpperCase().startsWith(u) && !i.cls);
+    if (!c.length) return null;
+    return (l.t === 'pers' ? c[0] : c.slice().sort((a, b) => a.to.length - b.to.length)[0]).to;
+  }
+  function acceptGhost(bl) {
+    const tx = txOf(bl), l = lineOf(bl.dataset.id); if (!ghostTo || !caretAtEnd(tx)) return false;
+    snap(true); const to = ghostTo; tx.textContent = to; l.x = to; setGhost(tx, null);
+    const r = document.createRange(); r.selectNodeContents(tx); r.collapse(false); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    onInput(bl); return true;
+  }
   function doEnter(bl) {
+    if (acceptGhost(bl)) return;
     const l = lineOf(bl.dataset.id), tx = txOf(bl), text = tx.textContent;
     if (text.trim() === '' && on('dbl')) { setType(l, l.t === 'az' ? 'scena' : 'az'); return; }
     const c = caretOff(tx);
@@ -175,6 +199,7 @@ const Editor = (() => {
       spItems.push({ k: 'ign', hit }); spItems.push({ k: 'gl', hit });
       h += spItems.map((s, i) => '<button class="opt sp" data-a="edSp" data-i="' + i + '">' + (s.k === 'fix' ? esc(s.w) : s.k === 'ign' ? 'Ignora' : '+ Glossario') + '</button>').join('');
     }
+    setGhost(tx, caretAtEnd(tx) ? pickGhost(l, tx.textContent, sgItems) : null);
     h += sgItems.map((s, i) => '<button class="opt" data-a="edSg" data-i="' + i + '">' + esc(s.label) + (s.sub ? '<small>' + esc(s.sub) + '</small>' : '') + '</button>').join('');
     bar.innerHTML = h; $('#edt').textContent = TNAME[l.t];
   }
@@ -236,7 +261,8 @@ const Editor = (() => {
   ACT.edTab = () => { const b = curBl(); if (b) { doTab(b); play('tick'); focusBl(b, true); } };
   ACT.edEnter = () => { const b = curBl(); if (b) { doEnter(b); play('tick'); } };
   ACT.edUndo = () => A.undo(); ACT.edRedo = () => A.redo();
-  ACT.edHide = () => { if (document.activeElement) document.activeElement.blur(); showBar(false); };
+  document.addEventListener('selectionchange', () => { if (!ghostTo) return; const bl = curBl(); if (!bl || !caretAtEnd(txOf(bl))) setGhost(null, null); });
+  ACT.edHide = () => { setGhost(null, null); if (document.activeElement) document.activeElement.blur(); showBar(false); };
   ACT.edShots = () => { if (window.openShots) openShots(true); };
   ACT.edType = () => {
     const b = curBl(); if (!b) return; const l = lineOf(b.dataset.id); play('nav');

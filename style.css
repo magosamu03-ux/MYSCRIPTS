@@ -127,3 +127,5 @@ body.caps .t-scena .tx,body.caps .t-pers .tx,body.caps .t-shot .tx,body.caps .t-
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 @media (min-width:700px){#view{padding-left:calc(50% - 340px);padding-right:calc(50% - 340px)}.tb{left:calc(50% - 320px);right:calc(50% - 320px)}}
+
+.bl .tx[data-gh]::after{content:attr(data-gh);color:var(--tx);opacity:.38;pointer-events:none}
