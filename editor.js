@@ -109,7 +109,7 @@ const Editor = (() => {
   }
 
   /* ---------- aggiornamento del modello ---------- */
-  const INTRO_RE = () => new RegExp('^(' + S.intro.map(z => z.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|') + ')\\s', 'i');
+  const INTRO_RE = () => new RegExp('^(' + S.intro.map(z => z.replace(/\.$/, '').replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|') + ')\\.?\\s', 'i');
   function recognize(l, bl) {
     const x = l.x;
     if (l.t === 'az' && on('scene') && INTRO_RE().test(x)) { setType(l, 'scena'); toast('Riconosciuta un’intestazione di scena'); return; }
@@ -165,9 +165,9 @@ const Editor = (() => {
       const m = INTRO_RE().exec(x + (/\s$/.test(x) ? '' : ''));
       if (!m && !/\s/.test(x.trim())) S.intro.filter(t => !u.trim() || t.toUpperCase().startsWith(u.trim())).forEach(t => put(t, '', t + ' '));
       else if (m) {
-        const rest = x.slice(m[0].length), dash = rest.indexOf(' - ');
-        if (dash < 0) deriveLuo(p, S.intro).filter(z => !rest.trim() || (z.startsWith(rest.trim().toUpperCase()) && z !== rest.trim().toUpperCase())).slice(0, 14).forEach(z => put(z, 'luogo', m[0].toUpperCase().trim() + ' ' + z + ' - '));
-        else { const part = rest.slice(dash + 3).trim().toUpperCase(); S.times.filter(t => !part || t.startsWith(part)).forEach(t => put(t, 'momento', x.slice(0, m[0].length + dash + 3) + t)); }
+        const after = x.slice(m[0].length), sep = /^[-–]\s*/.exec(after), pre = x.slice(0, m[0].length + (sep ? sep[0].length : 0)), rest = after.slice(sep ? sep[0].length : 0), dash = rest.indexOf(' - ');
+        if (dash < 0) deriveLuo(p, S.intro).filter(z => !rest.trim() || (z.startsWith(rest.trim().toUpperCase()) && z !== rest.trim().toUpperCase())).slice(0, 14).forEach(z => put(z, 'luogo', pre + z + ' - '));
+        else { const part = rest.slice(dash + 3).trim().toUpperCase(); [...new Set(S.times)].filter(t => !part || t.startsWith(part)).forEach(t => put(t, 'momento', x.slice(0, pre.length + dash + 3) + t)); }
       }
       if (!out.length && /\s-\s*$/.test(x)) S.times.forEach(t => put(t, 'momento', x.replace(/\s-\s*$/, ' - ') + t));
     } else if (l.t === 'pers') {

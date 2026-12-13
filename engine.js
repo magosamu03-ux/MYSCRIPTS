@@ -181,7 +181,7 @@ function parseMyscript(txt) {
 function newProject(title, author) { return { id: uid(), title: title || 'Nuovo copione', author: author || '', created: Date.now(), upd: Date.now(), lines: [{ id: uid(), t: 'scena', x: '' }], pers: [], luo: [], gl: [], sc: {}, o: {} }; }
 function derivePers(p) { const s = new Set(p.pers || []); (p.lines || []).forEach(l => { if (l.t === 'pers') { const b = baseName(l.x); if (b) s.add(b); } }); return Array.from(s); }
 function deriveLuo(p, intro) {
-  const s = new Set(p.luo || []), re = new RegExp('^(' + (intro || DEF_INTRO).map(z => z.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).join('|') + ')\\s*', 'i');
+  const s = new Set(p.luo || []), re = new RegExp('^(' + (intro || DEF_INTRO).map(z => z.replace(/\.$/, '').replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&')).sort((a, b) => b.length - a.length).join('|') + ')\\.?(\\s+|$)[-–]?\\s*', 'i');
   (p.lines || []).forEach(l => { if (l.t === 'scena') { let x = String(l.x || '').toUpperCase().replace(re, ''); x = x.replace(/\s+-\s+.*$/, '').trim(); if (x) s.add(x); } });
   return Array.from(s);
 }
